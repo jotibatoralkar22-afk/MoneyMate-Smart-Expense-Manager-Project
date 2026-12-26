@@ -1,0 +1,69 @@
+{% extends "index.html" %} {% block content %}
+<h2>Monthly budget</h2>
+<form class="d-flex gap-2 mb-3">
+  <input
+    class="form-control w-auto"
+    type="month"
+    name="month"
+    value="{{ month }}"
+    aria-label="Month"
+  /><button class="btn btn-outline-secondary">View month</button>
+</form>
+<form method="post" class="card p-3 mb-3">
+  <div class="row g-2">
+    <input type="hidden" name="month" value="{{ month }}" />
+    <div class="col-md-5">
+      <select class="form-select" name="category" aria-label="Category">
+        {% for c in ['Overall']+EXPENSE %}
+        <option>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <input
+        class="form-control"
+        type="number"
+        name="amount"
+        min="0.01"
+        step="0.01"
+        placeholder="Spending limit (₹)"
+        required
+      />
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100">Save budget</button>
+    </div>
+  </div>
+  <small class="mt-2">Saving a category again replaces its limit.</small>
+</form>
+{% for b in rows %}
+<div class="card p-3 mb-2">
+  <div class="d-flex justify-content-between">
+    <h5>{{ b.category }}</h5>
+    <form
+      method="post"
+      action="{{ url_for('delete',kind='budgets',item=b.id) }}"
+    >
+      <button class="btn btn-sm btn-outline-danger">Delete</button>
+    </form>
+  </div>
+  <div class="progress">
+    <div
+      class="progress-bar bg-{{ b.state }}"
+      style="width:{{ [b.pct,100]|min }}%"
+    ></div>
+  </div>
+  <p class="mb-0 mt-2">
+    Spent {{ b.used|money }} of {{ b.amount|money }} ({{ b.pct }}%). Remaining:
+    {{ b.left|money }}
+  </p>
+  {% if b.state!='success' %}
+  <div class="alert alert-{{ b.state }} mt-2 mb-0">
+    {{ 'Budget limit reached or exceeded.' if b.state=='danger' else 'You are
+    close to this limit.' }}
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<p>No budget for this month yet. Add one above.</p>
+{% endfor %} {% endblock %}

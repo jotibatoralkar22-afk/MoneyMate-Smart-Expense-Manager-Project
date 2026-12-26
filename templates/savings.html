@@ -1,0 +1,93 @@
+{% extends "index.html" %} {% block content %}
+<h2>Savings goals</h2>
+<form method="post" class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-5">
+      <input
+        class="form-control"
+        name="name"
+        placeholder="Goal name"
+        required
+      />
+    </div>
+    <div class="col-md-5">
+      <input
+        class="form-control"
+        type="number"
+        name="target"
+        min="0.01"
+        step="0.01"
+        placeholder="Target amount (₹)"
+        required
+      />
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100">Add goal</button>
+    </div>
+  </div>
+</form>
+<div class="row g-3">
+  {% for x in goals %}{% set pct = (x.saved/x.target*100)|round(1) %}
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h5>{{ x.name }}</h5>
+      <div class="progress">
+        <div
+          class="progress-bar bg-success"
+          style="width:{{ [pct,100]|min }}%"
+        ></div>
+      </div>
+      <p>
+        {{ x.saved|money }} saved of {{ x.target|money }} ({{ pct }}%).
+        Remaining: {{ [x.target-x.saved,0]|max|money }}
+      </p>
+      <form method="post" class="input-group mb-2">
+        <input type="hidden" name="id" value="{{ x.id }}" />
+        <input
+          class="form-control"
+          type="number"
+          name="amount"
+          step="0.01"
+          placeholder="Amount (negative withdraws)"
+          required
+        />
+        <button class="btn btn-primary" name="action" value="contribute">
+          Update savings
+        </button>
+      </form>
+      <form method="post" class="input-group mb-2">
+        <input type="hidden" name="id" value="{{ x.id }}" />
+        <input
+          class="form-control"
+          name="name"
+          value="{{ x.name }}"
+          aria-label="Goal name"
+          required
+        />
+        <input
+          class="form-control"
+          type="number"
+          name="target"
+          step="0.01"
+          value="{{ x.target }}"
+          aria-label="Target"
+          required
+        />
+        <button class="btn btn-outline-secondary" name="action" value="edit">
+          Edit goal
+        </button>
+      </form>
+      <form
+        method="post"
+        action="{{ url_for('delete',kind='goals',item=x.id) }}"
+        onsubmit="return confirm('Delete this goal?');"
+      >
+        <button class="btn btn-sm btn-outline-danger">Delete goal</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p>No goals yet. Add your first one above.</p>
+  {% endfor %}
+</div>
+{% endblock %}

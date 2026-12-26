@@ -1,0 +1,22 @@
+{% extends "index.html" %}
+{% block content %}
+<h2>Transactions</h2>
+<form class="card p-3 mb-3"><div class="row g-2">
+<div class="col-md-3"><input class="form-control" name="q" placeholder="Search title or notes" value="{{ args.q }}"></div>
+<div class="col-md-2"><select class="form-select" name="type" aria-label="Type"><option value="">All types</option>{% for v in ['income','expense'] %}<option {{ 'selected' if args.type==v }}>{{ v }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><select class="form-select" name="category" aria-label="Category"><option value="">All categories</option>{% for c in cats %}<option {{ 'selected' if args.category==c }}>{{ c }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><input class="form-control" type="date" name="start" aria-label="From" value="{{ args.start }}"></div>
+<div class="col-md-2"><input class="form-control" type="date" name="end" aria-label="To" value="{{ args.end }}"></div>
+<div class="col-md-1"><button class="btn btn-primary w-100">Filter</button></div>
+</div></form>
+<div class="card p-3 table-responsive"><table class="table align-middle">
+<tr><th>Date</th><th>Title</th><th>Category</th><th>Type</th><th>Amount</th><th>Actions</th></tr>
+{% for t in rows %}<tr><td>{{ t.date }}</td><td>{{ t.title }}<div class="small text-muted">{{ t.note }}</div></td><td>{{ t.category }}</td>
+<td><span class="badge bg-{{ 'success' if t.type=='income' else 'danger' }}">{{ t.type }}</span></td><td>{{ t.amount|money }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('add_'+t.type, tid=t.id) }}">Edit</a>
+<form method="post" action="{{ url_for('delete',kind='tx',item=t.id) }}" class="d-inline" onsubmit="return confirm('Delete this transaction?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6">No matching transactions.</td></tr>{% endfor %}
+</table>
+<ul class="pagination mb-0 flex-wrap">{% for p in range(1,pages+1) %}<li class="page-item {{ 'active' if p==page }}"><a class="page-link" href="{{ url_for('transactions', page=p, **args) }}">{{ p }}</a></li>{% endfor %}</ul>
+</div>
+{% endblock %}

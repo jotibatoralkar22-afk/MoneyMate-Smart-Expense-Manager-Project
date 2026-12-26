@@ -1,0 +1,25 @@
+{% extends "index.html" %}
+{% block content %}
+<h2>Reports</h2>
+<form class="card p-3 mb-3"><div class="row g-2">
+<div class="col-md-3"><select class="form-select" name="period" aria-label="Period">{% for p in ['daily','weekly','monthly'] %}<option {{ 'selected' if p==period }}>{{ p }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><input class="form-control" type="date" name="start" value="{{ start }}" aria-label="From"></div>
+<div class="col-md-3"><input class="form-control" type="date" name="end" value="{{ end }}" aria-label="To"></div>
+<div class="col-md-3"><button class="btn btn-primary w-100">Show report</button></div>
+</div></form>
+<div class="row g-3">
+{% for label,value in [('Income',income),('Expenses',expense),('Net',income-expense)] %}
+<div class="col-md-4"><div class="card stat p-3">{{ label }}<h3 class="mb-0">{{ value|money }}</h3></div></div>{% endfor %}
+<div class="col-lg-8"><div class="card p-3"><h5>Income vs expense</h5><canvas id="cmp"></canvas></div></div>
+<div class="col-lg-4"><div class="card p-3"><h5>Expense categories</h5><canvas id="cat"></canvas>
+<table class="table">{% for c,v in cats.items() %}<tr><td>{{ c }}</td><td class="text-end">{{ v|money }}</td></tr>{% else %}<tr><td>No expenses in this range.</td></tr>{% endfor %}</table></div></div>
+<div class="col-12"><div class="card p-3 table-responsive"><table class="table mb-0"><tr><th>Period</th><th>Income</th><th>Expense</th><th>Net</th></tr>
+{% for r in rows %}<tr><td>{{ r.label }}</td><td>{{ r.inc|money }}</td><td>{{ r.exp|money }}</td><td>{{ (r.inc-r.exp)|money }}</td></tr>{% endfor %}</table></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+chart('cmp','bar',{{ rows|map(attribute='label')|list|tojson }},[['Income',{{ rows|map(attribute='inc')|list|tojson }}],['Expense',{{ rows|map(attribute='exp')|list|tojson }}]]);
+chart('cat','pie',{{ cats.keys()|list|tojson }},[['Spent',{{ cats.values()|list|tojson }}]]);
+</script>
+{% endblock %}
